@@ -61,9 +61,8 @@ class JWTAuthController {
         return $this->apiResponse->successResponse(new UserResource($result->user), [
             'meta' => [
                 'access_token' => $result->token,
-                'refresh_token' => $result->refreshToken,
-                'token_type' => $result->tokenType,
                 'access_token_expires_in' => $this->authService->getTokenExpirationTime(),
+                'refresh_token' => $result->refreshToken,
                 'refresh_token_expires_in' => $this->authService->getRefreshTokenExpirationTime(),
             ],
         ]);

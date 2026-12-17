@@ -2,9 +2,10 @@
 
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
+use Tests\ApiTestCase;
 
 /**
- * @var \Tests\ApiTestCase $this
+ * @var ApiTestCase $this
  */
 describe('Login', function (): void {
     it('can login with valid credentials', function (): void {
@@ -33,14 +34,16 @@ describe('Login', function (): void {
                     'updated_at',
                 ],
                 'meta' => [
-                    'token',
-                    'token_type',
+                    'access_token',
+                    'access_token_expires_in',
+                    'refresh_token',
+                    'refresh_token_expires_in',
                 ],
             ]);
 
         expect($response->json('data.id'))->toBe($user->id);
-        expect($response->json('meta.token'))->not->toBeEmpty();
-        expect($response->json('meta.token_type'))->toBe('Bearer');
+        expect($response->json('meta.access_token'))->not->toBeEmpty();
+        expect($response->json('meta.refresh_token'))->not->toBeEmpty();
     });
 
     it('fails login with invalid email', function (): void {
