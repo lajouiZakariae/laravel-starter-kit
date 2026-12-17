@@ -17,6 +17,7 @@ use Illuminate\Events\Dispatcher;
 use Illuminate\Validation\ValidationException;
 use Tymon\JWTAuth\Exceptions\JWTException;
 use Tymon\JWTAuth\Facades\JWTAuth;
+use Tymon\JWTAuth\Factory;
 
 class JWTAuthService {
     public function __construct(
@@ -110,21 +111,33 @@ class JWTAuthService {
     }
 
     public function getTokenExpirationTime(): int {
-        return $this->repository->get('jwt_auth.ttl');
+        return $this->repository->get('jwt_auth.ttl') * 60;
     }
 
     public function getRefreshTokenExpirationTime(): int {
-        return $this->repository->get('jwt_auth.refresh_token_ttl');
+        return $this->repository->get('jwt_auth.refresh_token_ttl') * 60;
     }
 
     public function generateAccessToken(User $user): string {
-        JWTAuth::factory()->setTTL($this->repository->get('jwt_auth.ttl'))->typ('access')->claims([]);
+        /**
+         * @var Factory
+         */
+        $jwtFactory = JWTAuth::factory();
+
+        logger()->info(get_class(JWTAuth::factory()));
+
+        $jwtFactory->setTTL($this->repository->get('jwt_auth.ttl'))->typ('access')->claims([]);
 
         return JWTAuth::fromUser($user);
     }
 
     public function generateRefreshToken(User $user): string {
-        JWTAuth::factory()->setTTL($this->repository->get('jwt_auth.refresh_token_ttl'));
+        /**
+         * @var Factory
+         */
+        $jwtFactory = JWTAuth::factory();
+
+        $jwtFactory->setTTL($this->repository->get('jwt_auth.refresh_token_ttl'));
 
         $token = JWTAuth::customClaims(['typ' => 'refresh'])->fromUser($user);
 
