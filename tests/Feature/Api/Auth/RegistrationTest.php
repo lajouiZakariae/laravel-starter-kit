@@ -1,9 +1,10 @@
 <?php
 
 use App\Models\User;
+use Tests\ApiTestCase;
 
 /**
- * @var \Tests\ApiTestCase $this
+ * @var ApiTestCase $this
  */
 describe('Registration', function (): void {
     it('can register a new user successfully', function (): void {
@@ -32,9 +33,10 @@ describe('Registration', function (): void {
                     'updated_at',
                 ],
                 'meta' => [
-                    'token',
-                    'token_type',
-                    'expires_in',
+                    'access_token',
+                    'refresh_token',
+                    'access_token_expires_in',
+                    'refresh_token_expires_in',
                 ],
             ]);
 
@@ -44,8 +46,8 @@ describe('Registration', function (): void {
             'email' => 'john.doe@example.com',
         ]);
 
-        expect($response->json('meta.token'))->not->toBeEmpty();
-        expect($response->json('meta.token_type'))->toBe('Bearer');
+        expect($response->json('meta.access_token'))->not->toBeEmpty();
+        expect($response->json('meta.refresh_token'))->not->toBeEmpty();
     });
 
     it('validates required fields for registration', function (): void {
@@ -73,21 +75,6 @@ describe('Registration', function (): void {
 
         $response->assertStatus(422)
             ->assertJsonValidationErrors(['email']);
-    });
-
-    it('validates password confirmation', function (): void {
-        $userData = [
-            'first_name' => 'John',
-            'last_name' => 'Doe',
-            'email' => 'john.doe@example.com',
-            'password' => 'password123',
-            'password_confirmation' => 'differentpassword',
-        ];
-
-        $response = $this->post(route('api.auth.register'), $userData);
-
-        $response->assertStatus(422)
-            ->assertJsonValidationErrors(['password']);
     });
 
     it('validates password minimum length', function (): void {

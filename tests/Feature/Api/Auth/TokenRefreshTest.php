@@ -1,7 +1,9 @@
 <?php
 
+use Tests\ApiTestCase;
+
 /**
- * @var \Tests\ApiTestCase $this
+ * @var ApiTestCase $this
  */
 describe('Token Refresh', function (): void {
     it('requires authentication to refresh token', function (): void {

@@ -9,6 +9,7 @@ use App\Http\Requests\Api\LoginRequest;
 use App\Http\Requests\Api\RegisterRequest;
 use App\Http\Resources\User\UserResource;
 use App\Services\JWTAuthService;
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -34,9 +35,8 @@ class JWTAuthController {
         return $this->apiResponse->createdResponse(new UserResource($authResultData->user), [
             'meta' => [
                 'access_token' => $authResultData->token,
-                'refresh_token' => $authResultData->refreshToken,
-                'token_type' => $authResultData->tokenType,
                 'access_token_expires_in' => $this->authService->getTokenExpirationTime(),
+                'refresh_token' => $authResultData->refreshToken,
                 'refresh_token_expires_in' => $this->authService->getRefreshTokenExpirationTime(),
             ],
         ]);
@@ -56,13 +56,13 @@ class JWTAuthController {
             'ipAddress' => $request->ip(),
         ]);
 
-        $result = $this->authService->login($credentials);
+        $authResultData = $this->authService->login($credentials);
 
-        return $this->apiResponse->successResponse(new UserResource($result->user), [
+        return $this->apiResponse->successResponse(new UserResource($authResultData->user), [
             'meta' => [
-                'access_token' => $result->token,
+                'access_token' => $authResultData->token,
                 'access_token_expires_in' => $this->authService->getTokenExpirationTime(),
-                'refresh_token' => $result->refreshToken,
+                'refresh_token' => $authResultData->refreshToken,
                 'refresh_token_expires_in' => $this->authService->getRefreshTokenExpirationTime(),
             ],
         ]);
@@ -85,17 +85,18 @@ class JWTAuthController {
      * @response UserResource
      */
     public function refresh(Request $request): JsonResponse {
-        $request->validate([
-            'refresh_token' => ['required', 'string'],
-        ]);
+        $refreshToken = $request->bearerToken();
 
-        $result = $this->authService->refreshToken($request->string('refresh_token')->toString());
+        if (blank($refreshToken)) {
+            throw new AuthenticationException('Missing refresh token.');
+        }
 
-        return $this->apiResponse->successResponse(new UserResource($result->user), [
+        $authResultData = $this->authService->refreshToken($refreshToken);
+
+        return $this->apiResponse->successResponse(new UserResource($authResultData->user), [
             'meta' => [
-                'access_token' => $result->token,
-                'refresh_token' => $result->refreshToken,
-                'token_type' => $result->tokenType,
+                'access_token' => $authResultData->token,
+                'refresh_token' => $authResultData->refreshToken,
                 'access_token_expires_in' => $this->authService->getTokenExpirationTime(),
                 'refresh_token_expires_in' => $this->authService->getRefreshTokenExpirationTime(),
             ],

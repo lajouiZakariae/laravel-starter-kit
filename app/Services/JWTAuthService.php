@@ -9,6 +9,7 @@ use App\Data\Mail\UserMailData;
 use App\Data\RegisterUserData;
 use App\Models\User;
 use App\Services\RateLimiters\RateLimiterService;
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Contracts\Config\Repository;
 use Illuminate\Contracts\Hashing\Hasher;
@@ -88,15 +89,11 @@ class JWTAuthService {
         try {
             $payload = JWTAuth::setToken($rawRefreshToken)->getPayload();
         } catch (JWTException) {
-            throw ValidationException::withMessages([
-                'refresh_token' => [__('auth.invalid_refresh_token')],
-            ]);
+            throw new AuthenticationException(__('auth.invalid_refresh_token'));
         }
 
         if ($payload->get('typ') !== 'refresh') {
-            throw ValidationException::withMessages([
-                'refresh_token' => [__('auth.invalid_refresh_token')],
-            ]);
+            throw new AuthenticationException(__('auth.invalid_refresh_token'));
         }
 
         $user = User::query()->findOrFail($payload->get('sub'));
