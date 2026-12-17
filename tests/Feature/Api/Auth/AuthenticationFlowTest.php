@@ -1,7 +1,9 @@
 <?php
 
+use Tests\ApiTestCase;
+
 /**
- * @var \Tests\ApiTestCase $this
+ * @var ApiTestCase $this
  */
 describe('Full Authentication Flow', function (): void {
     it('can complete basic authentication flow', function (): void {
@@ -19,11 +21,11 @@ describe('Full Authentication Flow', function (): void {
 
         $registerResponse->assertStatus(201);
 
-        $token = $registerResponse->json('meta.token');
+        $token = $registerResponse->json('meta.access_token');
 
         $profileResponse = $this->withHeaders([
             'Authorization' => "Bearer {$token}",
-        ])->getJson(route('api.auth.me'));
+        ])->getJson(route('api.auth.user'));
 
         $profileResponse->assertStatus(200);
 
